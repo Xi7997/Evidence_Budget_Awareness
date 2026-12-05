@@ -1,0 +1,11 @@
+# search, PRM client, grading, aggregation
+openai>=1.40
+transformers>=4.45
+math-verify==0.8.0
+latex2sympy2_extended==1.10.2
+sympy>=1.13
+numpy>=1.26
+datasets>=3.0
+# servers (policy model and PRM; can live in a separate environment)
+vllm>=0.10
+torch>=2.4

@@ -1,0 +1,21 @@
+{#- Llama 3.1 chat format for prefilled step-wise generation: system header with a pinned date, no tools; message
+    contents are trimmed as in the official template; a final assistant message is left open (no <|eot_id|>). -#}
+{{- '<|begin_of_text|>' -}}
+{%- if messages[0]['role'] == 'system' -%}
+    {%- set system_message = messages[0]['content'] | trim -%}
+    {%- set loop_messages = messages[1:] -%}
+{%- else -%}
+    {%- set system_message = '' -%}
+    {%- set loop_messages = messages -%}
+{%- endif -%}
+{{- '<|start_header_id|>system<|end_header_id|>\n\nCutting Knowledge Date: December 2023\nToday Date: 26 Jul 2024\n\n' -}}
+{{- system_message + '<|eot_id|>' -}}
+{%- for message in loop_messages -%}
+    {{- '<|start_header_id|>' + message['role'] + '<|end_header_id|>\n\n' + (message['content'] | trim) -}}
+    {%- if not (message['role'] == 'assistant' and loop.last) -%}
+        {{- '<|eot_id|>' -}}
+    {%- endif -%}
+{%- endfor -%}
+{%- if loop_messages[-1]['role'] != 'assistant' -%}
+    {{- '<|start_header_id|>assistant<|end_header_id|>\n\n' -}}
+{%- endif -%}

@@ -1,0 +1,18 @@
+{#- Qwen2.5 chat format for prefilled step-wise generation: default system message, no tools; a final assistant
+    message is left open (no <|im_end|>) so that the model continues it. -#}
+{%- if messages[0]['role'] == 'system' -%}
+    {{- '<|im_start|>system\n' + messages[0]['content'] + '<|im_end|>\n' -}}
+    {%- set loop_messages = messages[1:] -%}
+{%- else -%}
+    {{- '<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n' -}}
+    {%- set loop_messages = messages -%}
+{%- endif -%}
+{%- for message in loop_messages -%}
+    {{- '<|im_start|>' + message['role'] + '\n' + message['content'] -}}
+    {%- if not (message['role'] == 'assistant' and loop.last) -%}
+        {{- '<|im_end|>\n' -}}
+    {%- endif -%}
+{%- endfor -%}
+{%- if loop_messages[-1]['role'] != 'assistant' -%}
+    {{- '<|im_start|>assistant\n' -}}
+{%- endif -%}

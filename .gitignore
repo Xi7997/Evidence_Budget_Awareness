@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.tmp
+outputs/
+logs/
+data/*.jsonl
+.env

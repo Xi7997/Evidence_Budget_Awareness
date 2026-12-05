@@ -1,0 +1,19 @@
+{#- Granite 3.3 chat format for prefilled step-wise generation: default system message with a pinned date, no tools,
+    documents or thinking; a final assistant message is left open (no <|end_of_text|>). -#}
+{%- if messages[0]['role'] == 'system' -%}
+    {%- set system_message = messages[0]['content'] -%}
+    {%- set loop_messages = messages[1:] -%}
+{%- else -%}
+    {%- set system_message = "Knowledge Cutoff Date: April 2024.\nToday's Date: April 16, 2025.\nYou are Granite, developed by IBM. You are a helpful AI assistant." -%}
+    {%- set loop_messages = messages -%}
+{%- endif -%}
+{{- '<|start_of_role|>system<|end_of_role|>' + system_message + '<|end_of_text|>\n' -}}
+{%- for message in loop_messages -%}
+    {{- '<|start_of_role|>' + message['role'] + '<|end_of_role|>' + message['content'] -}}
+    {%- if not (message['role'] == 'assistant' and loop.last) -%}
+        {{- '<|end_of_text|>\n' -}}
+    {%- endif -%}
+{%- endfor -%}
+{%- if loop_messages[-1]['role'] != 'assistant' -%}
+    {{- '<|start_of_role|>assistant<|end_of_role|>' -}}
+{%- endif -%}

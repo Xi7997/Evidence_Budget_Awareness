@@ -196,4 +196,4 @@ read from the nodes created within B.
 
 ## Citation
 
-The paper is under review; the citation will be added here.
+
